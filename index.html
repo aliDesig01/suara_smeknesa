@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>aspirasi & Mufakat OSIS — Suara SMEKNESA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <a href="#" onclick="switchView('public')" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-800 text-white flex items-center justify-center shadow-md shadow-blue-900/20 group-hover:scale-105 transition-transform">
+                    <i data-lucide="megaphone" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg block leading-none">aspirasi & Mufakat OSIS</span>
+                    <span class="text-[11px] font-medium text-blue-700 tracking-wide">PORTAL SUARA SMEKNESA</span>
+                </div>
+            </a>
+
+            <!-- Navigation Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openQrModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors" title="Bagikan Link & QR Code">
+                    <i data-lucide="qr-code" class="w-4 h-4 text-blue-700"></i>
+                    <span class="hidden sm:inline">QR & Bagikan</span>
+                </button>
+
+                <button id="nav-osis-btn" onclick="handleOsisNavClick()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                    <span id="nav-osis-label">Panel OSIS</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: BERANDA PUBLIK / AUDIENS WARGA SEKOLAH            -->
+        <!-- ========================================================= -->
+        <section id="view-public" class="block">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white py-10 sm:py-14 px-4 border-b border-slate-800 relative overflow-hidden">
+                <div class="max-w-6xl mx-auto relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-medium mb-4">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Ruang Aspirasi Terbuka & Terpantau Resmi OSIS
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
+                            Sampaikan Aspirasi, Diskusikan Bersama Hingga Mufakat.
+                        </h1>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Wadah resmi bagi siswa, guru, dan staf sekolah untuk menyampaikan saran, kritik membangun, dan ide kreatif demi kemajuan sekolah. Gunakan bahasa yang sopan, santun, dan jelas tujuannya.
+                        </p>
+                    </div>
+
+                    <!-- Quick Stats Pill -->
+                    <div class="grid grid-cols-4 gap-2 sm:gap-3 w-full lg:w-auto shrink-0">
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+                            <div id="pub-stat-terkirim" class="text-lg sm:text-2xl font-extrabold text-slate-200">0</div>
+                            <div class="text-[10px] sm:text-xs text-slate-300 mt-0.5">Terkirim</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+                            <div id="pub-stat-terbaca" class="text-lg sm:text-2xl font-extrabold text-sky-300">0</div>
+                            <div class="text-[10px] sm:text-xs text-slate-300 mt-0.5">Terbaca</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+                            <div id="pub-stat-didiskusikan" class="text-lg sm:text-2xl font-extrabold text-amber-300">0</div>
+                            <div class="text-[10px] sm:text-xs text-slate-300 mt-0.5">Didiskusikan</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5 sm:p-3.5 text-center">
+                            <div id="pub-stat-terealisasikan" class="text-lg sm:text-2xl font-extrabold text-emerald-300">0</div>
+                            <div class="text-[10px] sm:text-xs text-slate-300 mt-0.5">Terealisasikan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Layout: Form Kiri + Ruang Diskusi Kanan -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- KOLOM KIRI: Form Pengiriman Aspirasi -->
+                <div class="lg:col-span-5 lg:sticky lg:top-24">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+                        <div class="flex items-center gap-2.5 mb-1">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+                                <i data-lucide="pen-square" class="w-4 h-4"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-slate-900">Tulis Aspirasi Baru</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-5">Setiap masukan akan langsung masuk ke pantauan Pengurus OSIS.</p>
+
+                        <form id="aspiration-form" onsubmit="handleAspirationSubmit(event)" class="space-y-4">
+                            <!-- Nama / Inisial -->
+                            <div>
+                                <label for="sender-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Nama / Inisial <span class="text-slate-400 font-normal">(Kosongkan jika ingin Anonim)</span>
+                                </label>
+                                <input type="text" id="sender-name" maxlength="40" placeholder="Contoh: Raka Pratama / Siswa Peduli"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all bg-slate-50 focus:bg-white">
+                            </div>
+
+                            <!-- Kelas & Jurusan / Staf Sekolah -->
+                            <div>
+                                <label for="sender-identity" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Kelas & Jurusan / Staf Sekolah <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="text" id="sender-identity" required maxlength="50"
+                                    placeholder="Ketik manual, contoh: XI RPL 1 / Guru Matematika / Staf TU"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all bg-slate-50 focus:bg-white">
+                            </div>
+
+                            <!-- Kategori -->
+                            <div>
+                                <label for="aspiration-category" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Kategori Aspirasi <span class="text-rose-500">*</span>
+                                </label>
+                                <select id="aspiration-category" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all bg-slate-50 focus:bg-white">
+                                    <option value="Kegiatan OSIS & Ekskul">🎯 Kegiatan OSIS, Event & Ekstrakurikuler</option>
+                                    <option value="Akademik & Kurikulum">📚 Akademik, Pembelajaran & Kedisiplinan</option>
+                                    <option value="Kebersihan & Lingkungan">🌱 Kebersihan, Kantin & Lingkungan</option>
+                                    <option value="Lainnya">💡 Saran & Ide Lainnya</option>
+                                </select>
+                            </div>
+
+                            <!-- Isi Aspirasi -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="aspiration-content" class="block text-xs font-semibold text-slate-700">
+                                        Isi Aspirasi / Saran <span class="text-rose-500">*</span>
+                                    </label>
+                                    <span id="char-counter" class="text-[11px] text-slate-400">0/600</span>
+                                </div>
+                                <textarea id="aspiration-content" rows="4" maxlength="600" required
+                                    oninput="document.getElementById('char-counter').textContent = this.value.length + '/600'"
+                                    placeholder="Tuliskan saran atau aspirasi dengan jelas dan sopan. Bahasa santai/gaul diperbolehkan selama tetap sopan dan tidak mengandung kata kasar..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all bg-slate-50 focus:bg-white resize-none"></textarea>
+                            </div>
+
+                            <!-- Kotak Peringatan Validasi / Moderasi -->
+                            <div id="form-validation-alert" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed">
+                                <div class="flex items-start gap-2">
+                                    <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <p class="font-bold text-rose-900 mb-0.5">Aspirasi Ditolak Sistem Moderasi</p>
+                                        <p id="form-validation-msg"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Info Etika Singkat -->
+                            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-[11px] text-blue-900 flex items-start gap-2">
+                                <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+                                <span>Sistem otomatis menolak kata kotor/kasar, SARA, maupun tulisan acak yang tidak jelas tujuannya. Bahasa santai yang sopan diperbolehkan.</span>
+                            </div>
+
+                            <button type="submit" id="submit-aspiration-btn"
+                                class="w-full py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-700/20 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>Kirim Aspirasi Sekarang</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: Ruang Diskusi & Mufakat Publik -->
+                <div class="lg:col-span-7 space-y-5">
+                    <!-- Filter & Search Bar -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="messages-square" class="w-5 h-5 text-blue-700"></i>
+                                    Ruang Diskusi & Mufakat
+                                </h2>
+                                <p class="text-xs text-slate-500">Pantau tanggapan OSIS dan ikut berdiskusi secara sehat.</p>
+                            </div>
+                            <button onclick="loadAspirations()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                Segarkan
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
+                            <div class="sm:col-span-7 relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="public-search" oninput="renderPublicFeed()" placeholder="Cari topik aspirasi atau identitas..."
+                                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 focus:bg-white">
+                            </div>
+                            <div class="sm:col-span-5">
+                                <select id="public-status-filter" onchange="renderPublicFeed()"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 focus:bg-white">
+                                    <option value="ALL">Semua Tahap Indikator</option>
+                                    <option value="terkirim">1. Terkirim</option>
+                                    <option value="terbaca">2. Terbaca</option>
+                                    <option value="didiskusikan">3. Didiskusikan</option>
+                                    <option value="terealisasikan">4. Terealisasikan</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feed List Container -->
+                    <div id="public-feed-list" class="space-y-4">
+                        <!-- Rendered via JavaScript -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: PANEL PENGURUS OSIS (TERPROTEKSI KATA SANDI)      -->
+        <!-- ========================================================= -->
+        <section id="view-osis" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+            <!-- Header Panel OSIS -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 uppercase tracking-wider">Akses Terbatas</span>
+                        <span id="db-connection-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Memeriksa Database...
+                        </span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Panel Kendali Pengurus OSIS SMEKNESA</h1>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Kelola aspirasi masuk, berikan tanggapan resmi, tetapkan hasil mufakat, dan atur database Supabase.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchView('public')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white transition-colors">
+                        Lihat Tampilan Audiens
+                    </button>
+                    <button onclick="logoutOsis()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center gap-1.5">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        Keluar Panel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs Navigasi Internal Panel OSIS -->
+            <div class="flex border-b border-slate-200 gap-2 overflow-x-auto">
+                <button id="osis-tab-btn-aspirations" onclick="switchOsisTab('aspirations')"
+                    class="px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-700 text-blue-700 whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="inbox" class="w-4 h-4"></i>
+                    Pantauan Aspirasi & Mufakat
+                </button>
+                <button id="osis-tab-btn-sql" onclick="switchOsisTab('sql')"
+                    class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                    Konfigurasi & Kode SQL Supabase (Khusus OSIS)
+                </button>
+            </div>
+
+            <!-- SUB-TAB A: KELOLA ASPIRASI -->
+            <div id="osis-tab-aspirations" class="space-y-6">
+                <!-- Statistik OSIS -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-slate-500"></span> 1. Terkirim
+                        </div>
+                        <div id="osis-stat-terkirim" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-sky-500"></span> 2. Terbaca
+                        </div>
+                        <div id="osis-stat-terbaca" class="text-2xl font-extrabold text-sky-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> 3. Didiskusikan
+                        </div>
+                        <div id="osis-stat-didiskusikan" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 4. Terealisasikan
+                        </div>
+                        <div id="osis-stat-terealisasikan" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+                    </div>
+                </div>
+
+                <!-- Daftar Aspirasi untuk Dikelola OSIS -->
+                <div id="osis-aspirations-list" class="space-y-4">
+                    <!-- Rendered via JavaScript -->
+                </div>
+            </div>
+
+            <!-- SUB-TAB B: KODE SQL SUPABASE (HANYA ADA DI PANEL OSIS) -->
+            <div id="osis-tab-sql" class="hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="terminal" class="w-5 h-5 text-blue-700"></i>
+                                Skema SQL Database Supabase (Hak Akses Pengurus OSIS)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Kode SQL ini bersifat rahasia dan hanya dapat diakses oleh Pengurus OSIS. Jalankan kode ini di menu <strong>SQL Editor</strong> pada dashboard Supabase Anda agar penyimpanan cloud aktif sepenuhnya.
+                            </p>
+                        </div>
+                        <button onclick="copySqlCode()" class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            Salin Kode SQL
+                        </button>
+                    </div>
+
+                    <!-- Info Koneksi Project -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-slate-500 block font-medium">Supabase Project URL:</span>
+                                <code id="supabase-url-display" class="text-slate-900 font-mono break-all">https://pbyeazfaivjlswvhnztd.supabase.co</code>
+                            </div>
+                            <button type="button" onclick="copyTextValue('https://pbyeazfaivjlswvhnztd.supabase.co', 'Project URL Supabase disalin!')" class="p-2 rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 transition-colors" title="Salin URL">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-slate-500 block font-medium">Status Sinkronisasi Pusat Data:</span>
+                                <span id="sql-tab-status-text" class="font-semibold text-blue-700">Memeriksa koneksi...</span>
+                            </div>
+                            <button type="button" onclick="testAndSyncSupabase()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition-colors">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                Uji & Sinkronkan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panduan Langkah Cepat untuk Pengurus OSIS -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-blue-700 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+                            <div>
+                                <p class="font-bold text-slate-900">Salin Skrip SQL</p>
+                                <p class="text-slate-600 mt-0.5">Klik tombol <strong>Salin Kode SQL</strong> di pojok editor di bawah ini.</p>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-blue-700 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+                            <div>
+                                <p class="font-bold text-slate-900">Tempel di Supabase</p>
+                                <p class="text-slate-600 mt-0.5">Buka <strong>SQL Editor</strong> di dashboard Supabase, paste kode, lalu klik <strong>RUN</strong>.</p>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+                            <div>
+                                <p class="font-bold text-slate-900">Pusat Data Aktif</p>
+                                <p class="text-slate-600 mt-0.5">Klik <strong>Uji & Sinkronkan</strong> agar seluruh input warga masuk ke cloud.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual SQL Editor Window (IDE Style) -->
+                    <div class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0d1117] shadow-xl">
+                        <!-- Editor Title Bar -->
+                        <div class="bg-[#161b22] px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500/90"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-400/90"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500/90"></span>
+                                </div>
+                                <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-[#0d1117] border border-slate-700/80 text-xs font-mono text-slate-200">
+                                    <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>suara_smeknesa_schema.sql</span>
+                                    <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-sans font-semibold">PostgreSQL</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <span id="sql-line-count" class="text-[11px] font-mono text-slate-400 hidden sm:inline">0 baris</span>
+                                <button type="button" onclick="copySqlCode()" id="editor-copy-sql-btn"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition-all">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Salin Kode SQL</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Editor Body dengan Line Numbers & Syntax Highlighting -->
+                        <div class="flex overflow-x-auto max-h-[460px] overflow-y-auto font-mono text-xs leading-6">
+                            <!-- Nomor Baris -->
+                            <div id="sql-line-numbers" aria-hidden="true"
+                                class="select-none py-4 px-3 text-right text-slate-600 bg-[#0d1117] border-r border-slate-800/80 shrink-0">
+                            </div>
+                            <!-- Konten Kode Ter-highlight -->
+                            <pre id="sql-highlighted-view" class="py-4 px-4 text-slate-200 flex-1 whitespace-pre select-all"></pre>
+                        </div>
+
+                        <!-- Editor Status Footer -->
+                        <div class="bg-[#161b22] px-4 py-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                            <div class="flex items-center gap-3">
+                                <span class="text-emerald-400 flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> READY TO PASTE
+                                </span>
+                                <span>UTF-8</span>
+                                <span>Tables: public.aspirations, public.discussions</span>
+                            </div>
+                            <span class="hidden sm:inline text-slate-500">Khusus Pengurus OSIS SMEKNESA</span>
+                        </div>
+                    </div>
+
+                    <!-- Raw SQL Source (Disembunyikan untuk sumber salin akurat 100%) -->
+                    <textarea id="supabase-sql-code" class="hidden" readonly>-- ============================================================================
+-- SKEMA DATABASE SUPABASE: PORTAL ASPIRASI & RUANG DISKUSI OSIS SMEKNESA
+-- Mendukung Indikator 4 Tahap: terkirim -> terbaca -> didiskusikan -> terealisasikan
+-- Jalankan seluruh skrip ini di SQL Editor Dashboard Supabase Anda
+-- ============================================================================
+
+-- 1. Tabel Utama Aspirasi Warga Sekolah
+CREATE TABLE IF NOT EXISTS public.aspirations (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    sender_name TEXT NOT NULL DEFAULT 'Anonim',
+    sender_identity TEXT NOT NULL,
+    category TEXT NOT NULL,
+    content TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'terkirim'
+        CHECK (status IN ('terkirim', 'terbaca', 'didiskusikan', 'terealisasikan')),
+    mufakat_summary TEXT,
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Pastikan nilai default kolom status adalah 'terkirim'
+ALTER TABLE public.aspirations
+    ALTER COLUMN status SET DEFAULT 'terkirim';
+
+-- 2. Tabel Balasan & Ruang Diskusi (Tanggapan OSIS & Komentar Audiens)
+CREATE TABLE IF NOT EXISTS public.discussions (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    aspiration_id UUID NOT NULL REFERENCES public.aspirations(id) ON DELETE CASCADE,
+    author_name TEXT NOT NULL,
+    author_role TEXT NOT NULL,
+    is_osis BOOLEAN NOT NULL DEFAULT false,
+    message TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 3. Mengaktifkan Row Level Security (RLS)
+ALTER TABLE public.aspirations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.discussions ENABLE ROW LEVEL SECURITY;
+
+-- 4. Kebijakan Akses (Policies) agar warga sekolah & panel OSIS dapat berinteraksi
+DROP POLICY IF EXISTS "Publik dapat membaca aspirasi" ON public.aspirations;
+CREATE POLICY "Publik dapat membaca aspirasi"
+    ON public.aspirations FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Publik dapat mengirim aspirasi" ON public.aspirations;
+CREATE POLICY "Publik dapat mengirim aspirasi"
+    ON public.aspirations FOR INSERT WITH CHECK (char_length(content) >= 15 AND status = 'terkirim');
+
+DROP POLICY IF EXISTS "Pengurus OSIS dapat memperbarui status aspirasi" ON public.aspirations;
+CREATE POLICY "Pengurus OSIS dapat memperbarui status aspirasi"
+    ON public.aspirations FOR UPDATE USING (true)
+    WITH CHECK (status IN ('terkirim', 'terbaca', 'didiskusikan', 'terealisasikan'));
+
+DROP POLICY IF EXISTS "Pengurus OSIS dapat menghapus aspirasi" ON public.aspirations;
+CREATE POLICY "Pengurus OSIS dapat menghapus aspirasi"
+    ON public.aspirations FOR DELETE USING (true);
+
+DROP POLICY IF EXISTS "Publik dapat membaca diskusi" ON public.discussions;
+CREATE POLICY "Publik dapat membaca diskusi"
+    ON public.discussions FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Publik dan OSIS dapat mengirim balasan diskusi" ON public.discussions;
+CREATE POLICY "Publik dan OSIS dapat mengirim balasan diskusi"
+    ON public.discussions FOR INSERT WITH CHECK (char_length(message) >= 5);
+
+DROP POLICY IF EXISTS "Pengurus OSIS dapat menghapus komentar diskusi" ON public.discussions;
+CREATE POLICY "Pengurus OSIS dapat menghapus komentar diskusi"
+    ON public.discussions FOR DELETE USING (true);
+
+-- 5. Indeks Performa Query
+CREATE INDEX IF NOT EXISTS idx_aspirations_status ON public.aspirations(status);
+CREATE INDEX IF NOT EXISTS idx_aspirations_created_at ON public.aspirations(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_discussions_aspiration_id ON public.discussions(aspiration_id, created_at ASC);</textarea>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-700">aspirasi & Mufakat OSIS</span>
+                <span>•</span>
+                <span>Portal Aspirasi & Musyawarah Warga Sekolah</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="openQrModal()" class="text-blue-700 hover:underline font-medium">Akses QR Code & Link Web</button>
+                <button onclick="handleOsisNavClick()" class="text-slate-600 hover:text-slate-900 font-medium">Login Pengurus OSIS</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: LOGIN PENGURUS OSIS (DENGAN SHOW/HIDE PASSWORD)  -->
+    <!-- ========================================================= -->
+    <div id="osis-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Verifikasi Pengurus OSIS</h3>
+                        <p class="text-xs text-slate-500">Masukkan kata sandi khusus pengurus</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleOsisLogin(event)" class="space-y-4">
+                <div>
+                    <label for="osis-password-input" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi Panel OSIS</label>
+                    <div class="relative">
+                        <input type="password" id="osis-password-input" required placeholder="Masukkan kata sandi..."
+                            class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility()" id="toggle-pw-btn"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-800 rounded-lg"
+                            title="Tampilkan / Sembunyikan Kata Sandi">
+                            <i id="pw-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p id="login-error-msg" class="hidden text-xs text-rose-600 font-medium mt-1.5 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                        Kata sandi salah! Akses ditolak.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm">
+                        Masuk ke Panel OSIS
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: QR CODE & BAGIKAN LINK AKSES CEPAT               -->
+    <!-- ========================================================= -->
+    <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center">
+            <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Akses Cepat Tanpa Aplikasi
+                </span>
+                <button onclick="closeQrModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <h3 class="text-lg font-extrabold text-slate-900">Pindai QR Code aspirasi & Mufakat OSIS</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-5">
+                Warga sekolah cukup memindai kode QR ini menggunakan kamera HP / data seluler pribadi tanpa perlu menginstal aplikasi tambahan.
+            </p>
+
+            <!-- Container QR Code -->
+            <div class="flex justify-center mb-5">
+                <div id="qrcode-container" class="p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner inline-block"></div>
+            </div>
+
+            <!-- URL Box & Copy -->
+            <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-xl border border-slate-200 mb-4">
+                <input type="text" id="share-url-input" readonly class="bg-transparent text-xs text-slate-700 font-mono w-full focus:outline-none px-1.5">
+                <button onclick="copyShareUrl()" class="shrink-0 px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors">
+                    Salin Link
+                </button>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="downloadQrImage()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Unduh Gambar QR (PNG)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC                                          -->
+    <!-- ========================================================= -->
+    <script>
+        // ------------------------------------------------------------------
+        // 1. KONFIGURASI SUPABASE & STATE APLIKASI
+        // ------------------------------------------------------------------
+        const SUPABASE_URL = 'https://pbyeazfaivjlswvhnztd.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qHjIdg5R3-flqR9J_zPySA_dIVbX7rZ';
+        const OSIS_SECRET_PASS = 'osissmeknesa*1';
+
+        let supabaseClient = null;
+        let isSupabaseConnected = false;
+        let isOsisAuthenticated = sessionStorage.getItem('osis_smeknesa_auth') === 'true';
+        let aspirationsData = [];
+
+        try {
+            if (window.supabase) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+            }
+        } catch (err) {
+            console.warn('Inisialisasi Supabase client tertunda:', err);
+        }
+
+        function normalizeStatusValue(status) {
+            const valid = ['terkirim', 'terbaca', 'didiskusikan', 'terealisasikan'];
+            const s = (status || '').toLowerCase().trim();
+            if (valid.includes(s)) return s;
+            if (s === 'mufakat' || s === 'selesai') return 'terealisasikan';
+            if (s === 'diskusi') return 'didiskusikan';
+            if (s === 'menunggu') return 'terkirim';
+            return 'terkirim';
+        }
+
+        // ------------------------------------------------------------------
+        // 2. SISTEM DETEKSI KOSAKATA & FILTER ANTI-SPAM (MODERASI)
+        // ------------------------------------------------------------------
+        const BANNED_WORDS = [
+            'anjing', 'anjir', 'anjg', 'anj', 'babi', 'kunyuk', 'bajingan', 'bangsat',
+            'bgst', 'kampret', 'kontol', 'kntl', 'memek', 'mmk', 'jembut', 'ngentot',
+            'entot', 'pepek', 'perek', 'pecun', 'bencong', 'banci', 'jablay', 'lonte',
+            'pelacur', 'tolol', 'goblok', 'gblk', 'bego', 'idiot', 'dungu', 'geblek',
+            'pantek', 'pukimak', 'jancok', 'jancuk', 'cok', 'asu', 'taek', 'tai',
+            'berak', 'kencing', 'bokep', 'porno', 'coli', 'colmek', 'sange', 'mesum',
+            'brengsek', 'keparat', 'setan', 'iblis', 'laknat', 'modar', 'mampus',
+            'bunuh', 'bacok', 'hajar', 'sampah', 'cacat', 'autis', 'nigga', 'nigger',
+            'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'pussy', 'whore', 'slut'
+        ];
+
+        function normalizeForModeration(text) {
+            return text
+                .toLowerCase()
+                .replace(/0/g, 'o')
+                .replace(/1/g, 'i')
+                .replace(/3/g, 'e')
+                .replace(/4/g, 'a')
+                .replace(/5/g, 's')
+                .replace(/7/g, 't')
+                .replace(/@/g, 'a')
+                .replace(/\$/g, 's')
+                .replace(/[^a-z\s]/g, ' ')
+                .replace(/(.)\1{2,}/g, '$1$1')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function containsProfanity(text) {
+            const normalized = normalizeForModeration(text);
+            const words = normalized.split(' ');
+            const squashed = normalized.replace(/\s+/g, '');
+
+            for (const bad of BANNED_WORDS) {
+                if (words.includes(bad)) return true;
+                if (bad.length >= 4 && squashed.includes(bad)) return true;
+            }
+            return false;
+        }
+
+        function isUnclearOrGibberish(text, minLength = 15, minWords = 3) {
+            const trimmed = text.trim();
+            if (trimmed.length < minLength) {
+                return `Penulisan terlalu singkat (minimal ${minLength} karakter) sehingga tujuan aspirasi belum jelas.`;
+            }
+
+            const words = trimmed.split(/\s+/).filter(w => /[a-zA-Z0-9]/.test(w));
+            if (words.length < minWords) {
+                return `Tuliskan minimal ${minWords} kata yang membentuk kalimat jelas dan sopan.`;
+            }
+
+            const lettersOnly = trimmed.replace(/[^a-zA-Z]/g, '').toLowerCase();
+            if (lettersOnly.length < 8) {
+                return 'Pesan harus memuat kalimat huruf yang jelas, bukan sekadar simbol atau angka.';
+            }
+
+            if (/(.)\1{4,}/i.test(trimmed)) {
+                return 'Terdeteksi pengulangan karakter berlebihan yang tidak jelas tujuannya.';
+            }
+
+            if (/[bcdfghjklmnpqrstvwxyz]{6,}/i.test(lettersOnly)) {
+                return 'Terdeteksi susunan huruf acak (ketikan tidak jelas). Harap tulis aspirasi dengan bahasa yang baik.';
+            }
+
+            const vowels = (lettersOnly.match(/[aiueo]/g) || []).length;
+            const vowelRatio = vowels / lettersOnly.length;
+            if (vowelRatio < 0.18 || vowelRatio > 0.85) {
+                return 'Struktur kata tidak terbaca dengan jelas. Pastikan menulis aspirasi yang bermakna dan sopan.';
+            }
+
+            const uniqueWords = new Set(words.map(w => w.toLowerCase()));
+            if (words.length >= 4 && uniqueWords.size === 1) {
+                return 'Jangan mengulang kata yang sama berulang kali. Sampaikan maksud aspirasi Anda secara jelas.';
+            }
+
+            return null;
+        }
+
+        function validateMessageContent(text) {
+            if (containsProfanity(text)) {
+                return {
+                    valid: false,
+                    reason: 'Terdeteksi penggunaan kosakata kotor, kasar, atau tidak pantas. Harap gunakan bahasa yang sopan dan santun (bahasa santai/gaul diperbolehkan selama tetap sopan).'
+                };
+            }
+            const unclearReason = isUnclearOrGibberish(text, 15, 3);
+            if (unclearReason) {
+                return { valid: false, reason: unclearReason };
+            }
+            return { valid: true };
+        }
+
+        function validateReplyContent(text) {
+            if (containsProfanity(text)) {
+                return {
+                    valid: false,
+                    reason: 'Tanggapan ditolak: mengandung kosakata kasar/tidak sopan.'
+                };
+            }
+            const unclearReason = isUnclearOrGibberish(text, 6, 2);
+            if (unclearReason) {
+                return { valid: false, reason: 'Tanggapan terlalu singkat atau tidak jelas tujuannya.' };
+            }
+            return { valid: true };
+        }
+
+        // ------------------------------------------------------------------
+        // 3. DATA DEMO AWAL & SINKRONISASI DATABASE SUPABASE
+        // ------------------------------------------------------------------
+        const INITIAL_DEMO_DATA = [
+            {
+                id: 'demo-1',
+                sender_name: 'Nadia Putri',
+                sender_identity: 'XI RPL 1',
+                category: 'Kebersihan & Lingkungan',
+                content: 'Halo kakak-kakak OSIS SMKN 1 Sampang, izin kasih saran nih buat program Jumat Bersih atau gerakan pilah sampah organik dan anorganik di tiap kelas biar lingkungan sekolah kita makin asri dan nyaman.',
+                status: 'didiskusikan',
+                mufakat_summary: '',
+                created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
+                discussions: [
+                    {
+                        id: 'd-101',
+                        author_name: 'Pengurus OSIS (Sekbid Lingkungan Hidup)',
+                        author_role: 'Pengurus OSIS',
+                        is_osis: true,
+                        message: 'Terima kasih banyak masukannya Nadia! Ide gerakan pilah sampah dan lomba kebersihan antar kelas ini sangat bagus untuk program kerja OSIS. Bagaimana pendapat teman-teman kelas lain kalau diadakan penilaian kebersihan mingguan?',
+                        created_at: new Date(Date.now() - 86400000 * 1.5).toISOString()
+                    },
+                    {
+                        id: 'd-102',
+                        author_name: 'Dimas Arya',
+                        author_role: 'XII TKR 2',
+                        is_osis: false,
+                        message: 'Setuju banget min, sekalian dikasih apresiasi kelas terbersih tiap akhir bulan biar makin semangat!',
+                        created_at: new Date(Date.now() - 86400000 * 1).toISOString()
+                    }
+                ]
+            },
+            {
+                id: 'demo-2',
+                sender_name: 'Anonim',
+                sender_identity: 'X AKL 1',
+                category: 'Kegiatan OSIS & Ekskul',
+                content: 'Min, untuk classmeeting semester ini boleh banget diadakan lomba E-Sport Mobile Legends sama turnamen futsal antar jurusan biar makin seru dan kompak!',
+                status: 'terealisasikan',
+                mufakat_summary: 'Disepakati bersama! Classmeeting resmi memasukkan cabang Futsal Putra/Putri dan Turnamen E-Sport MLBB antar kelas dengan sistem gugur.',
+                created_at: new Date(Date.now() - 86400000 * 5).toISOString(),
+                discussions: [
+                    {
+                        id: 'd-201',
+                        author_name: 'Pengurus OSIS (Ketua Panitia)',
+                        author_role: 'Pengurus OSIS',
+                        is_osis: true,
+                        message: 'Mantap idenya! Setelah rapat koordinasi dan diskusi dengan perwakilan kelas, usulan Futsal dan E-Sport resmi disetujui masuk jadwal Classmeeting bulan depan.',
+                        created_at: new Date(Date.now() - 86400000 * 4).toISOString()
+                    }
+                ]
+            }
+        ];
+
+        async function loadAspirations() {
+            let loadedFromCloud = false;
+
+            if (supabaseClient) {
+                try {
+                    const { data: aspRows, error: aspErr } = await supabaseClient
+                        .from('aspirations')
+                        .select('*')
+                        .order('created_at', { ascending: false });
+
+                    if (!aspErr && Array.isArray(aspRows)) {
+                        const { data: discRows } = await supabaseClient
+                            .from('discussions')
+                            .select('*')
+                            .order('created_at', { ascending: true });
+
+                        const discussionsByAsp = {};
+                        (discRows || []).forEach(d => {
+                            if (!discussionsByAsp[d.aspiration_id]) {
+                                discussionsByAsp[d.aspiration_id] = [];
+                            }
+                            discussionsByAsp[d.aspiration_id].push(d);
+                        });
+
+                        aspirationsData = aspRows.map(a => ({
+                            ...a,
+                            status: normalizeStatusValue(a.status),
+                            discussions: discussionsByAsp[a.id] || []
+                        }));
+                        loadedFromCloud = true;
+                        isSupabaseConnected = true;
+                    }
+                } catch (e) {
+                    console.warn('Menggunakan penyimpanan lokal fallback:', e);
+                }
+            }
+
+            if (!loadedFromCloud) {
+                isSupabaseConnected = false;
+                const savedLocal = localStorage.getItem('suara_smeknesa_data');
+                if (savedLocal) {
+                    try {
+                        aspirationsData = JSON.parse(savedLocal).map(a => ({
+                            ...a,
+                            status: normalizeStatusValue(a.status)
+                        }));
+                    } catch {
+                        aspirationsData = [...INITIAL_DEMO_DATA];
+                    }
+                } else {
+                    aspirationsData = [...INITIAL_DEMO_DATA];
+                    saveToLocalFallback();
+                }
+            }
+
+            updateConnectionIndicator();
+            updateStats();
+            renderPublicFeed();
+            if (isOsisAuthenticated) {
+                renderOsisPanel();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 4. VISUAL SQL EDITOR & KONTROL KONEKSI SUPABASE
+        // ------------------------------------------------------------------
+        function renderVisualSqlEditor() {
+            const rawEl = document.getElementById('supabase-sql-code');
+            const lineNumEl = document.getElementById('sql-line-numbers');
+            const highlightEl = document.getElementById('sql-highlighted-view');
+            const lineCountEl = document.getElementById('sql-line-count');
+            if (!rawEl || !lineNumEl || !highlightEl) return;
+
+            const rawSql = rawEl.value.trim();
+            const lines = rawSql.split('\n');
+
+            if (lineCountEl) {
+                lineCountEl.textContent = `${lines.length} baris`;
+            }
+
+            lineNumEl.innerHTML = lines.map((_, idx) => `<div>${idx + 1}</div>`).join('');
+
+            const keywords = /\b(CREATE|TABLE|IF|NOT|EXISTS|PRIMARY|KEY|DEFAULT|NULL|CHECK|IN|ALTER|COLUMN|SET|REFERENCES|ON|DELETE|CASCADE|ENABLE|ROW|LEVEL|SECURITY|DROP|POLICY|FOR|SELECT|INSERT|UPDATE|USING|WITH|AND|INDEX|DESC|ASC|PUBLIC)\b/g;
+            const types = /\b(UUID|TEXT|TIMESTAMPTZ|BOOLEAN)\b/g;
+
+            highlightEl.innerHTML = lines.map(line => {
+                const escaped = escapeHtml(line);
+                if (escaped.trim().startsWith('--')) {
+                    return `<span class="text-slate-500 italic">${escaped || ' '}</span>`;
+                }
+                let colored = escaped
+                    .replace(/('[^']*')/g, '<span class="text-amber-300">$1</span>')
+                    .replace(keywords, '<span class="text-sky-400 font-semibold">$1</span>')
+                    .replace(types, '<span class="text-emerald-400">$1</span>');
+                return colored || ' ';
+            }).join('\n');
+        }
+
+        function copyTextValue(text, successMsg) {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+            showToast(successMsg, 'success');
+        }
+
+        function copySqlCode() {
+            const rawEl = document.getElementById('supabase-sql-code');
+            const sqlText = rawEl ? rawEl.value.trim() : '';
+            copyTextValue(sqlText, 'Kode SQL Supabase berhasil disalin! Silakan paste di SQL Editor Supabase.');
+
+            const btn = document.getElementById('editor-copy-sql-btn');
+            if (btn) {
+                const origHtml = btn.innerHTML;
+                btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> <span>Tersalin!</span>`;
+                lucide.createIcons();
+                setTimeout(() => {
+                    btn.innerHTML = origHtml;
+                    lucide.createIcons();
+                }, 2000);
+            }
+        }
+
+        async function testAndSyncSupabase() {
+            showToast('Memeriksa koneksi ke pusat database Supabase...', 'info');
+            await loadAspirations();
+            if (isSupabaseConnected) {
+                showToast('Berhasil terhubung! Seluruh aspirasi tersimpan terpusat di Supabase.', 'success');
+            } else {
+                showToast('Tabel belum terdeteksi di Supabase. Pastikan kode SQL sudah dijalankan (RUN) di SQL Editor Supabase.', 'error');
+            }
+        }
+
+        function saveToLocalFallback() {
+            localStorage.setItem('suara_smeknesa_data', JSON.stringify(aspirationsData));
+        }
+
+        function updateConnectionIndicator() {
+            const badge = document.getElementById('db-connection-badge');
+            const sqlText = document.getElementById('sql-tab-status-text');
+            if (!badge) return;
+
+            if (isSupabaseConnected) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Terhubung ke Cloud Supabase`;
+                if (sqlText) {
+                    sqlText.textContent = 'Aktif & Terhubung ke Tabel Supabase';
+                    sqlText.className = 'font-semibold text-emerald-700';
+                }
+            } else {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode Pratinjau Lokal (Jalankan SQL untuk Cloud)`;
+                if (sqlText) {
+                    sqlText.textContent = 'Tabel belum dibuat di Supabase — Jalankan skrip SQL di bawah ini pada SQL Editor Supabase';
+                    sqlText.className = 'font-semibold text-amber-700';
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 5. KIRIM ASPIRASI BARU & BALASAN DISKUSI
+        // ------------------------------------------------------------------
+        async function handleAspirationSubmit(event) {
+            event.preventDefault();
+
+            const nameInput = document.getElementById('sender-name').value.trim();
+            const identityInput = document.getElementById('sender-identity').value.trim();
+            const categoryInput = document.getElementById('aspiration-category').value;
+            const contentInput = document.getElementById('aspiration-content').value.trim();
+            const alertBox = document.getElementById('form-validation-alert');
+            const alertMsg = document.getElementById('form-validation-msg');
+            const submitBtn = document.getElementById('submit-aspiration-btn');
+
+            if (identityInput.length < 3 || containsProfanity(identityInput) || /(.)\1{4,}/i.test(identityInput)) {
+                alertMsg.textContent = 'Identitas Kelas & Jurusan / Staf Sekolah tidak valid, terlalu singkat, atau mengandung kata yang tidak sopan.';
+                alertBox.classList.remove('hidden');
+                showToast('Identitas pengirim ditolak sistem moderasi.', 'error');
+                return;
+            }
+
+            const check = validateMessageContent(contentInput);
+            if (!check.valid) {
+                alertMsg.textContent = check.reason;
+                alertBox.classList.remove('hidden');
+                showToast('Aspirasi ditolak oleh sistem moderasi.', 'error');
+                return;
+            }
+
+            if (nameInput) {
+                const nameCheck = validateMessageContent(nameInput + ' nama pengirim valid');
+                if (!nameCheck.valid && !nameCheck.reason.includes('minimal')) {
+                    alertMsg.textContent = 'Nama/inisial mengandung kata yang tidak diperbolehkan.';
+                    alertBox.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            alertBox.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Mengirim Aspirasi...`;
+            lucide.createIcons();
+
+            const newAspiration = {
+                sender_name: nameInput || 'Anonim',
+                sender_identity: identityInput,
+                category: categoryInput,
+                content: contentInput,
+                status: 'terkirim',
+                mufakat_summary: ''
+            };
+
+            let savedToCloud = false;
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    const { error } = await supabaseClient.from('aspirations').insert([newAspiration]);
+                    if (!error) savedToCloud = true;
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            if (!savedToCloud) {
+                aspirationsData.unshift({
+                    id: 'local-' + Date.now(),
+                    ...newAspiration,
+                    created_at: new Date().toISOString(),
+                    discussions: []
+                });
+                saveToLocalFallback();
+            }
+
+            document.getElementById('aspiration-form').reset();
+            document.getElementById('char-counter').textContent = '0/600';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> <span>Kirim Aspirasi Sekarang</span>`;
+            lucide.createIcons();
+
+            showToast('Aspirasi berhasil dikirim dan dipantau Pengurus OSIS!', 'success');
+            await loadAspirations();
+        }
+
+        async function handlePublicReply(event, aspirationId) {
+            event.preventDefault();
+            const form = event.target;
+            const authorName = form.querySelector('input[name="reply_name"]').value.trim() || 'Warga Sekolah';
+            const authorRole = form.querySelector('select[name="reply_role"]').value;
+            const message = form.querySelector('input[name="reply_message"]').value.trim();
+
+            const check = validateReplyContent(message);
+            if (!check.valid) {
+                showToast(check.reason, 'error');
+                return;
+            }
+
+            const newReply = {
+                aspiration_id: aspirationId,
+                author_name: authorName,
+                author_role: authorRole,
+                is_osis: false,
+                message: message
+            };
+
+            let saved = false;
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    const { error } = await supabaseClient.from('discussions').insert([newReply]);
+                    if (!error) saved = true;
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            if (!saved) {
+                const target = aspirationsData.find(a => a.id === aspirationId);
+                if (target) {
+                    target.discussions = target.discussions || [];
+                    target.discussions.push({
+                        id: 'disc-' + Date.now(),
+                        ...newReply,
+                        created_at: new Date().toISOString()
+                    });
+                    saveToLocalFallback();
+                }
+            }
+
+            form.reset();
+            showToast('Tanggapan Anda berhasil ditambahkan ke ruang diskusi.', 'success');
+            await loadAspirations();
+        }
+
+        // ------------------------------------------------------------------
+        // 6. RENDER TAMPILAN PUBLIK / AUDIENS & INDIKATOR 4 TAHAP
+        // ------------------------------------------------------------------
+        const STATUS_STEPS = [
+            {
+                key: 'terkirim',
+                label: 'Terkirim',
+                icon: 'send',
+                desc: 'Aspirasi telah diterima sistem'
+            },
+            {
+                key: 'terbaca',
+                label: 'Terbaca',
+                icon: 'eye',
+                desc: 'Telah dibaca & ditinjau Pengurus OSIS'
+            },
+            {
+                key: 'didiskusikan',
+                label: 'Didiskusikan',
+                icon: 'messages-square',
+                desc: 'Sedang dibahas untuk mencari mufakat'
+            },
+            {
+                key: 'terealisasikan',
+                label: 'Terealisasikan',
+                icon: 'check-circle-2',
+                desc: 'Keputusan mufakat telah diwujudkan'
+            }
+        ];
+
+        function getStatusBadge(status) {
+            const norm = normalizeStatusValue(status);
+            if (norm === 'terealisasikan') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 4. Terealisasikan
+                </span>`;
+            }
+            if (norm === 'didiskusikan') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                    <i data-lucide="messages-square" class="w-3.5 h-3.5 text-amber-600"></i> 3. Didiskusikan
+                </span>`;
+            }
+            if (norm === 'terbaca') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                    <i data-lucide="eye" class="w-3.5 h-3.5 text-sky-600"></i> 2. Terbaca OSIS
+                </span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                <i data-lucide="send" class="w-3.5 h-3.5 text-slate-500"></i> 1. Terkirim
+            </span>`;
+        }
+
+        function renderStatusStepper(status) {
+            const norm = normalizeStatusValue(status);
+            const activeIndex = STATUS_STEPS.findIndex(s => s.key === norm);
+            const currentStepObj = STATUS_STEPS[activeIndex] || STATUS_STEPS[0];
+
+            const stepsHtml = STATUS_STEPS.map((step, idx) => {
+                const isCompleted = idx < activeIndex;
+                const isCurrent = idx === activeIndex;
+
+                let circleClass = 'bg-slate-100 text-slate-400 border-slate-200';
+                let labelClass = 'text-slate-400 font-medium';
+
+                if (isCompleted) {
+                    circleClass = 'bg-blue-700 text-white border-blue-700 shadow-sm';
+                    labelClass = 'text-slate-700 font-semibold';
+                } else if (isCurrent) {
+                    if (step.key === 'terealisasikan') {
+                        circleClass = 'bg-emerald-600 text-white border-emerald-600 ring-4 ring-emerald-100';
+                        labelClass = 'text-emerald-800 font-bold';
+                    } else if (step.key === 'didiskusikan') {
+                        circleClass = 'bg-amber-500 text-white border-amber-500 ring-4 ring-amber-100';
+                        labelClass = 'text-amber-800 font-bold';
+                    } else if (step.key === 'terbaca') {
+                        circleClass = 'bg-sky-600 text-white border-sky-600 ring-4 ring-sky-100';
+                        labelClass = 'text-sky-800 font-bold';
+                    } else {
+                        circleClass = 'bg-slate-800 text-white border-slate-800 ring-4 ring-slate-100';
+                        labelClass = 'text-slate-900 font-bold';
+                    }
+                }
+
+                const connectorHtml = idx < STATUS_STEPS.length - 1 ? `
+                    <div class="flex-1 h-1 mx-1 sm:mx-2 rounded-full ${idx < activeIndex ? 'bg-blue-700' : 'bg-slate-200'} transition-colors"></div>
+                ` : '';
+
+                return `
+                    <div class="flex items-center ${idx < STATUS_STEPS.length - 1 ? 'flex-1' : ''}">
+                        <div class="flex flex-col items-center text-center">
+                            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center transition-all ${circleClass}">
+                                <i data-lucide="${isCompleted ? 'check' : step.icon}" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                            </div>
+                            <span class="text-[10px] sm:text-[11px] mt-1.5 leading-tight ${labelClass}">${step.label}</span>
+                        </div>
+                        ${connectorHtml}
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-3 select-none">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i data-lucide="activity" class="w-3.5 h-3.5 text-blue-700"></i>
+                            Indikator Progres Aspirasi
+                        </span>
+                        <span class="text-[11px] text-slate-500 italic hidden sm:inline">${currentStepObj.desc}</span>
+                    </div>
+                    <div class="flex items-start justify-between pt-0.5">
+                        ${stepsHtml}
+                    </div>
+                    <div class="sm:hidden text-[11px] text-slate-600 text-center pt-1 border-t border-slate-200/60">
+                        Status saat ini: <strong>${currentStepObj.label}</strong> — ${currentStepObj.desc}
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatTimeAgo(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderPublicFeed() {
+            const container = document.getElementById('public-feed-list');
+            const searchVal = (document.getElementById('public-search')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('public-status-filter')?.value || 'ALL';
+
+            const filtered = aspirationsData.filter(item => {
+                const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+                const matchSearch = !searchVal ||
+                    item.content.toLowerCase().includes(searchVal) ||
+                    item.sender_name.toLowerCase().includes(searchVal) ||
+                    item.sender_identity.toLowerCase().includes(searchVal) ||
+                    item.category.toLowerCase().includes(searchVal);
+                return matchStatus && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="inbox" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-sm">Belum ada aspirasi yang sesuai</h3>
+                        <p class="text-xs text-slate-500 mt-1">Jadilah yang pertama menyampaikan aspirasi membangun untuk sekolah!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const discussionsHtml = (item.discussions || []).map(disc => {
+                    if (disc.is_osis) {
+                        return `
+                            <div class="p-3.5 rounded-xl bg-blue-50/90 border border-blue-200/80 space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-700 text-white uppercase tracking-wider">
+                                            <i data-lucide="shield-check" class="w-3 h-3 text-amber-300"></i> Pengurus OSIS
+                                        </span>
+                                        <span class="text-xs font-bold text-slate-900">${escapeHtml(disc.author_name)}</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500">${formatTimeAgo(disc.created_at)}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(disc.message)}</p>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-slate-800">${escapeHtml(disc.author_name)}</span>
+                                    <span class="text-[11px] text-slate-500">• ${escapeHtml(disc.author_role)}</span>
+                                </div>
+                                <span class="text-[10px] text-slate-400">${formatTimeAgo(disc.created_at)}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(disc.message)}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                const mufakatBox = item.mufakat_summary ? `
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
+                        <div class="flex items-center gap-1.5 text-xs font-extrabold text-emerald-800">
+                            <i data-lucide="award" class="w-4 h-4 text-emerald-600"></i>
+                            KEPUTUSAN MUFAKAT BERSAMA
+                        </div>
+                        <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(item.mufakat_summary)}</p>
+                    </div>
+                ` : '';
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4 transition-all hover:border-blue-200">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center border border-slate-300/60">
+                                    ${escapeHtml(item.sender_name.charAt(0).toUpperCase())}
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-bold text-sm text-slate-900">${escapeHtml(item.sender_name)}</span>
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
+                                            ${escapeHtml(item.sender_identity)}
+                                        </span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+                                        <span>${escapeHtml(item.category)}</span>
+                                        <span>•</span>
+                                        <span>${formatTimeAgo(item.created_at)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            ${getStatusBadge(item.status)}
+                        </div>
+
+                        <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(item.content)}</p>
+
+                        ${renderStatusStepper(item.status)}
+
+                        ${mufakatBox}
+
+                        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                            <div class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+                                <i data-lucide="corner-down-right" class="w-3.5 h-3.5"></i>
+                                Ruang Diskusi (${(item.discussions || []).length} Tanggapan)
+                            </div>
+
+                            <div class="space-y-2 pl-2 sm:pl-3 border-l-2 border-slate-200">
+                                ${discussionsHtml || '<p class="text-xs text-slate-400 italic">Belum ada tanggapan. Pengurus OSIS akan segera meninjau aspirasi ini.</p>'}
+                            </div>
+
+                            <form onsubmit="handlePublicReply(event, '${item.id}')" class="pt-2 flex flex-col sm:flex-row gap-2">
+                                <input type="text" name="reply_name" maxlength="30" placeholder="Nama (Opsional)"
+                                    class="sm:w-32 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 focus:bg-white">
+                                <select name="reply_role" class="sm:w-40 px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 focus:bg-white">
+                                    <option value="Siswa SMEKNESA">Siswa SMEKNESA</option>
+                                    <option value="Guru / Staf Sekolah">Guru / Staf Sekolah</option>
+                                    <option value="Warga Sekolah">Warga Sekolah</option>
+                                </select>
+                                <div class="flex-1 flex gap-2">
+                                    <input type="text" name="reply_message" required maxlength="300" placeholder="Tanggapi diskusi secara sopan hingga mufakat..."
+                                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 focus:bg-white">
+                                    <button type="submit" class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+                                        Balas
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function updateStats() {
+            const terkirim = aspirationsData.filter(a => normalizeStatusValue(a.status) === 'terkirim').length;
+            const terbaca = aspirationsData.filter(a => normalizeStatusValue(a.status) === 'terbaca').length;
+            const didiskusikan = aspirationsData.filter(a => normalizeStatusValue(a.status) === 'didiskusikan').length;
+            const terealisasikan = aspirationsData.filter(a => normalizeStatusValue(a.status) === 'terealisasikan').length;
+
+            document.getElementById('pub-stat-terkirim').textContent = terkirim;
+            document.getElementById('pub-stat-terbaca').textContent = terbaca;
+            document.getElementById('pub-stat-didiskusikan').textContent = didiskusikan;
+            document.getElementById('pub-stat-terealisasikan').textContent = terealisasikan;
+
+            document.getElementById('osis-stat-terkirim').textContent = terkirim;
+            document.getElementById('osis-stat-terbaca').textContent = terbaca;
+            document.getElementById('osis-stat-didiskusikan').textContent = didiskusikan;
+            document.getElementById('osis-stat-terealisasikan').textContent = terealisasikan;
+        }
+
+        // ------------------------------------------------------------------
+        // 7. AUTENTIKASI & PANEL KHUSUS PENGURUS OSIS
+        // ------------------------------------------------------------------
+        function handleOsisNavClick() {
+            if (isOsisAuthenticated) {
+                switchView('osis');
+            } else {
+                const modal = document.getElementById('osis-login-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('osis-password-input').value = '';
+                document.getElementById('login-error-msg').classList.add('hidden');
+                setTimeout(() => document.getElementById('osis-password-input').focus(), 100);
+            }
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('osis-login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('osis-password-input');
+            const icon = document.getElementById('pw-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function handleOsisLogin(event) {
+            event.preventDefault();
+            const entered = document.getElementById('osis-password-input').value;
+            const errEl = document.getElementById('login-error-msg');
+
+            if (entered === OSIS_SECRET_PASS) {
+                isOsisAuthenticated = true;
+                sessionStorage.setItem('osis_smeknesa_auth', 'true');
+                errEl.classList.add('hidden');
+                closeLoginModal();
+                updateNavbarAuthState();
+                switchView('osis');
+                showToast('Selamat datang di Panel Pengurus OSIS SMEKNESA!', 'success');
+            } else {
+                errEl.classList.remove('hidden');
+                showToast('Kata sandi salah! Hanya Pengurus OSIS yang dapat masuk.', 'error');
+            }
+        }
+
+        function logoutOsis() {
+            isOsisAuthenticated = false;
+            sessionStorage.removeItem('osis_smeknesa_auth');
+            updateNavbarAuthState();
+            switchView('public');
+            showToast('Anda telah keluar dari Panel Pengurus OSIS.', 'info');
+        }
+
+        function updateNavbarAuthState() {
+            const label = document.getElementById('nav-osis-label');
+            if (isOsisAuthenticated) {
+                label.textContent = 'Panel OSIS (Aktif)';
+            } else {
+                label.textContent = 'Panel OSIS';
+            }
+        }
+
+        function switchView(viewName) {
+            const publicSec = document.getElementById('view-public');
+            const osisSec = document.getElementById('view-osis');
+
+            if (viewName === 'osis') {
+                if (!isOsisAuthenticated) {
+                    handleOsisNavClick();
+                    return;
+                }
+                publicSec.classList.add('hidden');
+                osisSec.classList.remove('hidden');
+                renderOsisPanel();
+            } else {
+                osisSec.classList.add('hidden');
+                publicSec.classList.remove('hidden');
+                renderPublicFeed();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchOsisTab(tabName) {
+            const tabAsp = document.getElementById('osis-tab-aspirations');
+            const tabSql = document.getElementById('osis-tab-sql');
+            const btnAsp = document.getElementById('osis-tab-btn-aspirations');
+            const btnSql = document.getElementById('osis-tab-btn-sql');
+
+            if (tabName === 'sql') {
+                tabAsp.classList.add('hidden');
+                tabSql.classList.remove('hidden');
+                btnSql.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-700 text-blue-700 whitespace-nowrap flex items-center gap-2';
+                btnAsp.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2';
+            } else {
+                tabSql.classList.add('hidden');
+                tabAsp.classList.remove('hidden');
+                btnAsp.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-700 text-blue-700 whitespace-nowrap flex items-center gap-2';
+                btnSql.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2';
+            }
+        }
+
+        function renderOsisPanel() {
+            const container = document.getElementById('osis-aspirations-list');
+            if (!container) return;
+
+            if (aspirationsData.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">Belum ada aspirasi masuk.</div>`;
+                return;
+            }
+
+            container.innerHTML = aspirationsData.map(item => {
+                const discussionsList = (item.discussions || []).map(d => `
+                    <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl ${d.is_osis ? 'bg-blue-50 border border-blue-200' : 'bg-slate-50 border border-slate-200'} text-xs">
+                        <div>
+                            <span class="font-bold ${d.is_osis ? 'text-blue-800' : 'text-slate-800'}">${escapeHtml(d.author_name)}</span>
+                            <span class="text-slate-400">(${escapeHtml(d.author_role)})</span>:
+                            <span class="text-slate-700">${escapeHtml(d.message)}</span>
+                        </div>
+                        <button onclick="deleteDiscussionItem('${item.id}', '${d.id}')" class="text-rose-500 hover:text-rose-700 shrink-0 p-1" title="Hapus Komentar">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-slate-900 text-sm">${escapeHtml(item.sender_name)}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 text-xs font-medium">${escapeHtml(item.sender_identity)}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs">${escapeHtml(item.category)}</span>
+                                </div>
+                                <span class="text-[11px] text-slate-400">${formatTimeAgo(item.created_at)}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${getStatusBadge(item.status)}
+                                <button onclick="deleteAspiration('${item.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-rose-200 text-xs font-medium flex items-center gap-1" title="Hapus Aspirasi">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-slate-800 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">${escapeHtml(item.content)}</p>
+
+                        <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                                    Tetapkan Tahap Indikator Aspirasi (Klik untuk Ubah Langsung)
+                                </span>
+                                <span class="text-[11px] text-slate-400">Hanya Pengurus OSIS</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                ${STATUS_STEPS.map((step, i) => {
+                                    const active = normalizeStatusValue(item.status) === step.key;
+                                    return `
+                                        <button type="button" onclick="quickSetAspirationStatus('${item.id}', '${step.key}')"
+                                            class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${
+                                                active
+                                                ? 'bg-blue-600 border-blue-400 text-white shadow-md ring-2 ring-blue-400/40'
+                                                : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white'
+                                            }">
+                                            <i data-lucide="${step.icon}" class="w-3.5 h-3.5"></i>
+                                            <span>${i + 1}. ${step.label}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-xs font-semibold text-slate-600">Riwayat Diskusi (${(item.discussions || []).length}):</div>
+                            ${discussionsList || '<p class="text-xs text-slate-400 italic">Belum ada tanggapan.</p>'}
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+                            <form onsubmit="handleOsisReply(event, '${item.id}')" class="space-y-2 bg-blue-50/50 p-3.5 rounded-xl border border-blue-100">
+                                <label class="block text-xs font-bold text-blue-900">Kirim Tanggapan Resmi Pengurus OSIS</label>
+                                <input type="text" name="osis_pic" required placeholder="Nama / Jabatan (Misal: Ketua OSIS / Sekbid 5)"
+                                    class="w-full px-3 py-2 rounded-lg border border-blue-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <textarea name="osis_message" rows="2" required placeholder="Tulis tanggapan resmi OSIS untuk didiskusikan bersama audiens..."
+                                    class="w-full px-3 py-2 rounded-lg border border-blue-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 resize-none"></textarea>
+                                <button type="submit" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors">
+                                    Kirim Tanggapan OSIS
+                                </button>
+                            </form>
+
+                            <form onsubmit="handleOsisStatusUpdate(event, '${item.id}')" class="space-y-2 bg-emerald-50/50 p-3.5 rounded-xl border border-emerald-100">
+                                <label class="block text-xs font-bold text-emerald-950">Update Tahap Indikator & Catatan Mufakat / Realisasi</label>
+                                <select name="new_status" class="w-full px-3 py-2 rounded-lg border border-emerald-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <option value="terkirim" ${normalizeStatusValue(item.status) === 'terkirim' ? 'selected' : ''}>1. Terkirim</option>
+                                    <option value="terbaca" ${normalizeStatusValue(item.status) === 'terbaca' ? 'selected' : ''}>2. Terbaca (Sudah ditinjau OSIS)</option>
+                                    <option value="didiskusikan" ${normalizeStatusValue(item.status) === 'didiskusikan' ? 'selected' : ''}>3. Didiskusikan (Sedang dibahas)</option>
+                                    <option value="terealisasikan" ${normalizeStatusValue(item.status) === 'terealisasikan' ? 'selected' : ''}>4. Terealisasikan (Sudah diwujudkan)</option>
+                                </select>
+                                <textarea name="mufakat_summary" rows="2" placeholder="Catatan hasil keputusan mufakat / bukti realisasi (tampil di kartu audiens)..."
+                                    class="w-full px-3 py-2 rounded-lg border border-emerald-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 resize-none">${escapeHtml(item.mufakat_summary || '')}</textarea>
+                                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors">
+                                    Simpan Indikator & Catatan Mufakat
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        async function quickSetAspirationStatus(aspirationId, newStatus) {
+            if (!isOsisAuthenticated) return;
+            const normStatus = normalizeStatusValue(newStatus);
+
+            let updated = false;
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('aspirations')
+                        .update({ status: normStatus })
+                        .eq('id', aspirationId);
+                    if (!error) updated = true;
+                } catch (e) { console.error(e); }
+            }
+
+            if (!updated) {
+                const target = aspirationsData.find(a => a.id === aspirationId);
+                if (target) {
+                    target.status = normStatus;
+                    saveToLocalFallback();
+                }
+            }
+
+            const labelMap = {
+                terkirim: '1. Terkirim',
+                terbaca: '2. Terbaca',
+                didiskusikan: '3. Didiskusikan',
+                terealisasikan: '4. Terealisasikan'
+            };
+            showToast(`Indikator diubah menjadi "${labelMap[normStatus]}".`, 'success');
+            await loadAspirations();
+        }
+
+        async function handleOsisReply(event, aspirationId) {
+            event.preventDefault();
+            const form = event.target;
+            const picName = form.querySelector('input[name="osis_pic"]').value.trim();
+            const message = form.querySelector('textarea[name="osis_message"]').value.trim();
+
+            const replyPayload = {
+                aspiration_id: aspirationId,
+                author_name: `Pengurus OSIS (${picName})`,
+                author_role: 'Pengurus OSIS',
+                is_osis: true,
+                message: message
+            };
+
+            let saved = false;
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    const { error } = await supabaseClient.from('discussions').insert([replyPayload]);
+                    if (!error) {
+                        await supabaseClient.from('aspirations')
+                            .update({ status: 'didiskusikan' })
+                            .eq('id', aspirationId)
+                            .in('status', ['terkirim', 'terbaca']);
+                        saved = true;
+                    }
+                } catch (e) { console.error(e); }
+            }
+
+            if (!saved) {
+                const target = aspirationsData.find(a => a.id === aspirationId);
+                if (target) {
+                    target.discussions = target.discussions || [];
+                    target.discussions.push({
+                        id: 'disc-osis-' + Date.now(),
+                        ...replyPayload,
+                        created_at: new Date().toISOString()
+                    });
+                    const cur = normalizeStatusValue(target.status);
+                    if (cur === 'terkirim' || cur === 'terbaca') {
+                        target.status = 'didiskusikan';
+                    }
+                    saveToLocalFallback();
+                }
+            }
+
+            form.reset();
+            showToast('Tanggapan resmi OSIS berhasil dipublikasikan!', 'success');
+            await loadAspirations();
+        }
+
+        async function handleOsisStatusUpdate(event, aspirationId) {
+            event.preventDefault();
+            const form = event.target;
+            const newStatus = normalizeStatusValue(form.querySelector('select[name="new_status"]').value);
+            const mufakatSummary = form.querySelector('textarea[name="mufakat_summary"]').value.trim();
+
+            let updated = false;
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('aspirations')
+                        .update({ status: newStatus, mufakat_summary: mufakatSummary })
+                        .eq('id', aspirationId);
+                    if (!error) updated = true;
+                } catch (e) { console.error(e); }
+            }
+
+            if (!updated) {
+                const target = aspirationsData.find(a => a.id === aspirationId);
+                if (target) {
+                    target.status = newStatus;
+                    target.mufakat_summary = mufakatSummary;
+                    saveToLocalFallback();
+                }
+            }
+
+            showToast(`Tahap indikator & catatan mufakat berhasil disimpan.`, 'success');
+            await loadAspirations();
+        }
+
+        async function deleteAspiration(aspirationId) {
+            let deleted = false;
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    const { error } = await supabaseClient.from('aspirations').delete().eq('id', aspirationId);
+                    if (!error) deleted = true;
+                } catch (e) { console.error(e); }
+            }
+            if (!deleted) {
+                aspirationsData = aspirationsData.filter(a => a.id !== aspirationId);
+                saveToLocalFallback();
+            }
+            showToast('Aspirasi telah dihapus oleh Pengurus OSIS.', 'info');
+            await loadAspirations();
+        }
+
+        async function deleteDiscussionItem(aspirationId, discussionId) {
+            let deleted = false;
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    const { error } = await supabaseClient.from('discussions').delete().eq('id', discussionId);
+                    if (!error) deleted = true;
+                } catch (e) { console.error(e); }
+            }
+            if (!deleted) {
+                const target = aspirationsData.find(a => a.id === aspirationId);
+                if (target && target.discussions) {
+                    target.discussions = target.discussions.filter(d => d.id !== discussionId);
+                    saveToLocalFallback();
+                }
+            }
+            showToast('Komentar diskusi dihapus.', 'info');
+            await loadAspirations();
+        }
+
+        // ------------------------------------------------------------------
+        // 8. FITUR QR CODE AKSES CEPAT
+        // ------------------------------------------------------------------
+        let qrGenerated = false;
+        function openQrModal() {
+            const modal = document.getElementById('qr-modal');
+            const urlInput = document.getElementById('share-url-input');
+            const currentUrl = window.location.href;
+            urlInput.value = currentUrl;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (!qrGenerated && window.QRCode) {
+                const qrContainer = document.getElementById('qrcode-container');
+                qrContainer.innerHTML = '';
+                new QRCode(qrContainer, {
+                    text: currentUrl,
+                    width: 190,
+                    height: 190,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                qrGenerated = true;
+            }
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qr-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyShareUrl() {
+            const urlInput = document.getElementById('share-url-input');
+            urlInput.select();
+            urlInput.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Tautan web berhasil disalin! Siap dibagikan.', 'success');
+        }
+
+        function downloadQrImage() {
+            const qrCanvas = document.querySelector('#qrcode-container canvas');
+            const qrImg = document.querySelector('#qrcode-container img');
+            let dataUrl = '';
+
+            if (qrCanvas) {
+                dataUrl = qrCanvas.toDataURL('image/png');
+            } else if (qrImg && qrImg.src) {
+                dataUrl = qrImg.src;
+            }
+
+            if (dataUrl) {
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = 'QR-Aspirasi-dan-Mufakat-OSIS.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Gambar QR Code berhasil diunduh!', 'success');
+            } else {
+                showToast('QR Code sedang disiapkan, coba sesaat lagi.', 'info');
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 9. TOAST NOTIFICATION HELPER
+        // ------------------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+
+            const icons = {
+                success: 'check-circle',
+                error: 'shield-alert',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span>${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ------------------------------------------------------------------
+        // 10. INISIALISASI SAAT HALAMAN DIMUAT
+        // ------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderVisualSqlEditor();
+            updateNavbarAuthState();
+            loadAspirations();
+        });
+    </script>
+</body>
+</html>
